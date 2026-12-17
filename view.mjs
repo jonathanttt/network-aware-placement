@@ -1,6 +1,7 @@
 import { plan, evaluate } from "./placement.mjs";
 import { example, presets } from "./scenarios.mjs";
 import { connectHostInput } from "./host.mjs";
+import { mount } from "./walk.mjs";
 
 const lab = document.querySelector("#lab");
 const node = id => lab.querySelector("#np-" + id);
@@ -87,6 +88,8 @@ lab.innerHTML = `
   <div id="np-report" aria-live="polite" class="muted" style="overflow-wrap:anywhere"></div>
 </section>`;
 
+const walkthrough = mount(loadPreset);
+
 function slider([key, label, min, max, step]) {
   return `<label><span class="row">${label}<output id="np-${key}-val" for="np-${key}"></output></span>
     <input type="range" id="np-${key}" min="${min}" max="${max}" step="${step}"></label>`;
@@ -158,6 +161,7 @@ function render() {
     : regretMs > 0 ? "決策後遠端排隊增加 " + fmt(input.surprise) + "。預測選了遠端，結果比近端多等 " + fmt(regretMs) + "。"
     : input.surprise ? "遠端新增的排隊時間只影響回放。本次完整延遲策略仍達到最短完成時間。"
     : "目前回放沿用預測值。試試「排隊突增」，看看舊資料如何讓選路失準。";
+  walkthrough({ active: node("preset").value, report, job, workers, decision, results, surprise: input.surprise });
 }
 
 node("preset").addEventListener("change", e => loadPreset(e.target.value));

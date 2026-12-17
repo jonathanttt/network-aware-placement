@@ -1,5 +1,11 @@
 # Network-aware Placement
 
+### Guided replay
+
+Watch a request move through capacity screening, upload, queues and compute. Compare the prediction with a replay where the remote queue grows after dispatch. These timelines come from the placement model.
+
+Choose a scenario above the animation. Pause, jump to a numbered step, or replay the sequence. Detailed controls remain below. With reduced motion enabled, the lesson opens on its result and plays only on request.
+
 **[Open the interactive demo ↗](https://jonathanttt.github.io/network-aware-placement/)** · Replay a queue spike after choosing a worker and see whether the original decision holds.
 
 Which GPU should run a whole request when the nearby machine has a queue and the remote one is idle? This zero-dependency lab makes a decision from a synthetic snapshot and then scores that decision against an optional queue shock. Each request stays on a single machine. The lab does no layer splitting, network probing or model execution.

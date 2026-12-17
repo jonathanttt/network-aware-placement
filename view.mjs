@@ -1,8 +1,10 @@
 import { plan, evaluate } from "./placement.mjs";
 import { example, presets } from "./scenarios.mjs";
+import { connectHostInput } from "./host.mjs";
 
 const lab = document.querySelector("#lab");
 const node = id => lab.querySelector("#np-" + id);
+let report = null;
 const names = { near: "近端", far: "遠端" };
 const policies = { nearest: "最低 RTT", fastest: "最快 GPU", aware: "完整延遲" };
 const parts = [
@@ -77,7 +79,13 @@ lab.innerHTML = `
     <button type="button" id="np-counter">看反例 · 排隊突增</button>
     <button type="button" id="np-reset">重設條件</button>
   </aside>
-</div>`;
+</div>
+<section class="panel stack" style="margin-top:16px;grid-template-columns:minmax(0,1fr)">
+  <div class="row"><h3>代入遠端 GPU 的顯存快照</h3><a href="https://jonathanttt.github.io/compute-lab-integration/">整合實驗 ↗</a></div>
+  <p class="muted">選擇遠端的 preflight.mjs 報告。扣除 2 GiB 保留空間後，以剩餘整數 GiB 限制選機。遠端授權、傳輸速率與排隊仍是模擬條件。檔案只在本機讀取。</p>
+  <div class="row"><input id="np-host" type="file" accept=".json" aria-label="遠端主機 JSON" style="max-width:100%;min-width:0"><button id="np-clear">移除快照</button></div>
+  <div id="np-report" aria-live="polite" class="muted" style="overflow-wrap:anywhere"></div>
+</section>`;
 
 function slider([key, label, min, max, step]) {
   return `<label><span class="row">${label}<output id="np-${key}-val" for="np-${key}"></output></span>
@@ -102,6 +110,16 @@ function render() {
     input[id] = node(id).valueAsNumber;
     node(id + "-val").textContent = input[id] + " " + unit;
   }
+  node("capacity").disabled = report !== null;
+  node("clear").disabled = report === null;
+  node("report").textContent = !report ? "目前採用模擬容量。"
+    : !report.ok ? "遠端停用 · " + report.issue
+    : report.capturedAt + " · 可用 " + report.freeMiB + " MiB · 已套用 " + report.usableGiB + " GiB。";
+  if (report) {
+    input.capacity = report.usableGiB;
+    node("capacity-val").textContent = input.capacity + " GiB（快照）";
+  }
+  node("capacity").style.display = report ? "none" : "";
   const { job, workers } = example(input);
   const decision = plan(job, workers);
   const { routes, choices } = decision;
@@ -111,6 +129,7 @@ function render() {
   node("total").textContent = chosen ? fmt(chosen.totalMs) : "";
   node("bars").innerHTML = routes.map(({ id, blockers, parts: values, totalMs }, i) => {
     const reasons = blockers.map(x => x === "untrusted" ? "未授權" : "VRAM 不足");
+    if (id === "far" && report && !report.ok) reasons.splice(0, reasons.length, "快照未通過檢查");
     const bar = values
       ? `<div class="np-bars" aria-hidden="true">${parts.map(([key, title, color]) =>
           `<span style="width:${100 * values[key] / scale}%;background:${color}" title="${title} ${fmt(values[key])}"></span>`
@@ -142,10 +161,11 @@ function render() {
 }
 
 node("preset").addEventListener("change", e => loadPreset(e.target.value));
-for (const el of lab.querySelectorAll("input")) el.addEventListener("input", () => {
+for (const el of lab.querySelectorAll("input:not([type=file])")) el.addEventListener("input", () => {
   node("preset").value = "custom";
   render();
 });
 node("reset").addEventListener("click", () => loadPreset("busy"));
 node("counter").addEventListener("click", () => loadPreset("stale"));
+connectHostInput(node("host"), node("clear"), value => { report = value; render(); });
 loadPreset("busy");

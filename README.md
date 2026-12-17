@@ -4,6 +4,10 @@
 
 Which GPU should run a whole request when the nearby machine has a queue and the remote one is idle? This zero-dependency lab makes a decision from a synthetic snapshot and then scores that decision against an optional queue shock. Each request stays on a single machine. The lab does no layer splitting, network probing or model execution.
 
+## Try a remote capacity sample
+
+Run `node preflight.mjs --out remote.json` on the remote PC using the [integrated lab](https://jonathanttt.github.io/compute-lab-integration/)'s [preflight script](https://github.com/jonathanttt/compute-lab-integration/blob/main/preflight.mjs). Choose that JSON file in **代入遠端 GPU 的顯存快照**. Parsing happens in your browser. The imported capacity overrides the remote VRAM control until cleared, including when presets change. We subtract 2 GiB headroom and round down to whole GiB. An unknown or failed report gives zero budget. This replays a point-in-time value. Consent, queueing and bandwidth remain scenario inputs. Local link speed does not measure end-to-end throughput.
+
 ## Run
 
 Use Node.js 22 or later from this directory.

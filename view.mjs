@@ -9,8 +9,8 @@ let report = null;
 const names = { near: "近端", far: "遠端" };
 const policies = { nearest: "最低 RTT", fastest: "最快 GPU", aware: "完整延遲" };
 const parts = [
-  ["rtt", "RTT", "#526772"], ["upload", "上傳", "#315fca"], ["queue", "排隊", "#df874c"],
-  ["cold", "冷啟動", "#aa4b74"], ["compute", "運算", "#007760"], ["download", "回傳", "#75b8ec"],
+  ["rtt", "RTT", "#839aaf"], ["upload", "上傳", "var(--blue)"], ["queue", "排隊", "var(--orange)"],
+  ["cold", "冷啟動", "#d28cd2"], ["compute", "運算", "var(--green)"], ["download", "回傳", "#92d6fa"],
 ];
 const sliders = [
   ["queue", "近端排隊", 0, 500, 1, "ms"],
@@ -29,7 +29,8 @@ lab.innerHTML = `
 #lab .np-line>*:first-child{text-align:left}
 #lab .np-line i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:7px}
 #lab .np-results .np-line{grid-template-columns:1.2fr .7fr 1fr 1fr;padding:10px 0;border-top:1px solid var(--line)}
-#lab .np-results .np-line:last-child,#np-choice{font-weight:700;color:var(--accent)}
+#lab .np-results .np-line:last-child,#np-choice{font-weight:650;color:var(--green)}
+#lab .np-heading:has(#np-total:empty) #np-choice{color:var(--orange)}
 #lab .np-summary{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
 #lab .np-heading{padding-bottom:12px;border-bottom:1px solid var(--line)}
 #lab .np-heading .metric{font-size:30px}
@@ -38,7 +39,7 @@ lab.innerHTML = `
 #lab .np-controls select{margin-top:6px}
 #lab .np-controls input[type=range]{margin:5px 0 0}
 #lab .np-stop{color:var(--orange);font-size:14px;background:var(--soft);padding:7px 10px;border-radius:8px;margin-top:8px}
-#lab .np-warn{background:#fff1e8;color:#853b11}
+#lab .np-warn{background:#34261f;color:var(--orange)}
 @media(max-width:520px){#lab .np-line{font-size:12px;gap:3px}#lab .np-results .np-line{grid-template-columns:1fr .65fr 1.2fr 1.2fr}}
 </style>
 <div class="workspace">

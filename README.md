@@ -1,5 +1,9 @@
 # Network-aware Placement
 
+**Compute Lab 05 / 09** · [Open demo](https://jonathanttt.github.io/network-aware-placement/) · [All labs](https://github.com/jonathanttt/compute-lab-integration#lab-directory) · [← 04 NIC selection](https://github.com/jonathanttt/multi-nic-path-selector) · [06 Migration →](https://github.com/jonathanttt/adaptive-workload-migration)
+
+Can a distant idle worker beat a nearby busy one?
+
 ### Guided replay
 
 Watch a request move through capacity screening, upload, queues and compute. Compare the prediction with a replay where the remote queue grows after dispatch. These timelines come from the placement model.
